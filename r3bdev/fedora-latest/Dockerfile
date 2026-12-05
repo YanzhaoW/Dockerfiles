@@ -2,8 +2,8 @@ ARG BUILD_REPO=fedora
 FROM ${BUILD_REPO}:latest
 
 ARG THREAD_NUM=4
-ARG FAIRSOFT_VERSION="v1.0.0"
-ARG ROOT_VERSION="6.36.00"
+ARG FAIRSOFT_VERSION="latest"
+ARG ROOT_VERSION="6.40.04"
 
 ENV SIMPATH="/opt/FairSoft"
 ENV FAIRROOTPATH="/opt/FairRoot"
@@ -16,7 +16,10 @@ RUN yes | dnf upgrade --refresh &&\
         dnf install -y llvm clang clang-tools-extra lld libcxx libcxx-static libcxx-devel libcxxabi libcxxabi-static compiler-rt &&\
         # install gcc related packages &&\
         dnf install -y gcc gcc-gfortran libasan libhwasan liblsan libtsan libubsan &&\
+        # install other utils &&\
         dnf install -y util-linux which langpacks-en net-tools iputils tmux procps cmake ninja-build ccache neovim vim zsh htop git gdb lldb valgrind wget nc man pmix-devel pmix-tools byacc gawk json-devel graphviz doxygen ghostscript openssh-server xauth byacc lsb_release fastfetch zlib-ng-compat-static tree file lcov openmpi openmpi-devel gsl-devel&&\
+        # for root &&\
+        dnf install -y xrootd-devel xrootd-client-devel &&\
         # for plotly &&\
         dnf install -y libXcomposite libXdamage libXfixes libXrandr alsa-lib at-spi2-atk atk &&\
         dnf autoremove -y &&\
@@ -34,7 +37,7 @@ RUN yes | dnf upgrade --refresh &&\
         mkdir -p ${FAIRROOTPATH} &&\
         cd /tmp/download &&\
         git clone --depth 1 --branch dev https://github.com/FairRootGroup/FairRoot.git &&\
-        mkdir -p FairRoot/build && cd FairRoot/build && cmake -GNinja -DCMAKE_INSTALL_PREFIX=${FAIRROOTPATH} .. &&\
+        mkdir -p FairRoot/build && cd FairRoot/build && cmake -GNinja -DCMAKE_INSTALL_PREFIX=${FAIRROOTPATH} -DBUILD_EXAMPLES=OFF .. &&\
         ninja -j${THREAD_NUM} && ninja install &&\
         rm -rf /tmp/download/* &&\
         # install ucesb &&\
